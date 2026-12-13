@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Commerce Trust Layer · POC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 2.2 6 2.3V11c0 4-2.6 7.8-6 8.9-3.4-1.1-6-4.9-6-8.9V6.5l6-2.3Z"/></svg>
+    </div>
+    <div>
+      <h1>Agentic Commerce Trust Layer</h1>
+      <p>Proof of concept · verify agents, check mandates, score risk, enforce policy</p>
+    </div>
+  </div>
+  <div class="stats" id="stats" aria-live="polite"></div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" class="tab active" data-tab="monitor">Live monitor</button>
+  <button role="tab" class="tab" data-tab="builder">Order builder</button>
+  <button role="tab" class="tab" data-tab="graph">Product knowledge graph</button>
+  <button role="tab" class="tab" data-tab="agents">Agent registry</button>
+  <button role="tab" class="tab" data-tab="policy">Policy</button>
+</nav>
+
+<main>
+  <!-- Live monitor -->
+  <section class="panel active" id="tab-monitor">
+    <div class="monitor">
+      <aside class="col scenarios">
+        <div class="col-head">
+          <h2>Scenarios</h2>
+          <button class="btn ghost small" id="reset">Reset</button>
+        </div>
+        <label class="live">
+          <input type="checkbox" id="liveToggle">
+          <span class="switch"></span>
+          <span>Live agent traffic</span>
+        </label>
+        <div id="scenarioList" class="scenario-list"></div>
+      </aside>
+
+      <section class="col feed">
+        <div class="col-head"><h2>Decision feed</h2><span class="muted" id="feedCount"></span></div>
+        <div id="feed" class="feed-list"><p class="empty">Run a scenario or turn on live traffic.</p></div>
+      </section>
+
+      <section class="col inspector" id="inspector">
+        <p class="empty">Select an order to see every check the trust layer ran.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- Order builder -->
+  <section class="panel" id="tab-builder">
+    <div class="builder">
+      <form id="builderForm" class="card form">
+        <h2>Build an agent order</h2>
+        <p class="muted">The order is signed with the agent's and customer's keys, then sent through the trust layer.</p>
+        <div class="grid2">
+          <label>Agent<select name="agentId" id="fAgent"></select></label>
+          <label>Customer<select name="customerId" id="fCustomer"></select></label>
+          <label class="span2">Customer's request (intent)<input name="intent" value="waterproof jacket"></label>
+          <label>Product<select name="sku" id="fSku"></select></label>
+          <label>Size<select name="size" id="fSize"></select></label>
+          <label>Quantity<input name="qty" type="number" min="1" value="1"></label>
+          <label>Quoted unit price ($)<input name="quotedPrice" id="fPrice" type="number" step="0.01"></label>
+          <label>Mandate spend cap ($)<input name="maxAmount" type="number" value="150"></label>
+          <label>Mandate categories<input name="categories" id="fCats" placeholder="defaults to the product's"></label>
+          <label class="span2">Promo codes<input name="promoCodes" placeholder="e.g. WELCOME10, SPRING15"></label>
+          <label class="check span2"><input type="checkbox" name="forgeSignature"> Forge the agent signature (simulate impersonation)</label>
+        </div>
+        <button class="btn primary" type="submit">Send through trust layer</button>
+      </form>
+      <section class="col inspector" id="builderResult">
+        <p class="empty">The decision appears here.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- Knowledge graph -->
+  <section class="panel" id="tab-graph">
+    <div class="intro">
+      <h2>Product knowledge graph</h2>
+      <p class="muted">Clean, verified product data that agents read and the trust layer checks orders against. Every claim links to evidence.</p>
+    </div>
+    <div id="graph" class="product-grid"></div>
+  </section>
+
+  <!-- Agents -->
+  <section class="panel" id="tab-agents">
+    <div class="intro">
+      <h2>Agent registry</h2>
+      <p class="muted">Known agents, the protocol they sign with, and their track record. Unregistered agents are treated as high risk.</p>
+    </div>
+    <div class="card"><table class="table" id="agentTable"></table></div>
+    <div class="intro"><h2>Customers (demo)</h2></div>
+    <div class="card"><table class="table" id="customerTable"></table></div>
+  </section>
+
+  <!-- Policy -->
+  <section class="panel" id="tab-policy">
+    <form id="policyForm" class="card form policy">
+      <h2>Agent-channel policy</h2>
+      <p class="muted">The retailer's rules. Changes apply to the next order.</p>
+      <div class="band-preview" id="bandPreview"></div>
+      <div class="grid2">
+        <label>Approve below score<input name="approveBelow" type="number" min="0" max="1000"></label>
+        <label>Decline above score<input name="declineAbove" type="number" min="0" max="1000"></label>
+        <label>Max promo codes per order<input name="maxPromoCodes" type="number" min="0" max="10"></label>
+        <label>Max units of a scarce item<input name="maxScarceQty" type="number" min="1" max="10"></label>
+        <label>Velocity limit (orders/min per agent and customer)<input name="velocityLimitPerMinute" type="number" min="1"></label>
+        <label>Price tolerance (0.01 = 1%)<input name="priceTolerance" type="number" step="0.01" min="0" max="0.5"></label>
+        <label>Agent-channel return window (days)<input name="returnWindowDays" type="number" min="0"></label>
+        <label class="check"><input type="checkbox" name="requireVerifiedForScarce"> Scarce items need a verified agent</label>
+      </div>
+      <button class="btn primary" type="submit">Save policy</button>
+    </form>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
